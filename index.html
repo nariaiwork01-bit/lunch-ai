@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>昼飯提案AI | Lunch AI</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Zen+Maru+Gothic:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#121212">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <h1><span class="logo-emoji">🍽️</span> 昼飯提案AI</h1>
+            <button id="history-btn" class="icon-btn">📜</button>
+        </header>
+
+        <main>
+            <section id="hero" class="glass-card">
+                <div class="status-badge" id="location-status">
+                    <span class="dot pulse"></span> 現在地を取得中...
+                </div>
+                <h2>今日のランチ、<br>AIに任せてみませんか？</h2>
+
+                <div class="filter-group">
+                    <div class="filter-item">
+                        <label>ジャンル</label>
+                        <select id="genre-select">
+                            <option value="">すべて</option>
+                            <option value="G001">居酒屋</option>
+                            <option value="G002">ダイニングバー・バル</option>
+                            <option value="G003">創作料理</option>
+                            <option value="G004">和食</option>
+                            <option value="G005">洋食</option>
+                            <option value="G006">イタリアン・フレンチ</option>
+                            <option value="G007">中華</option>
+                            <option value="G008">焼肉・ホルモン</option>
+                            <option value="G013">ラーメン</option>
+                            <option value="G014">カフェ・スイーツ</option>
+                            <option value="G017">韓国料理</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>距離</label>
+                        <select id="range-select">
+                            <option value="300">300m以内</option>
+                            <option value="500" selected>500m以内</option>
+                            <option value="1000">1km以内</option>
+                            <option value="2000">2km以内</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <div class="filter-item">
+                        <label>今日の気分</label>
+                        <select id="mood-select">
+                            <option value="any">なんでも</option>
+                            <option value="heavy">がっつり</option>
+                            <option value="light">さっぱり</option>
+                            <option value="quick">早く済ませたい</option>
+                            <option value="luxury">ちょっと贅沢</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>最低評価 (店舗)</label>
+                        <select id="rating-filter">
+                            <option value="1">★1以上</option>
+                            <option value="2">★2以上</option>
+                            <option value="3" selected>★3以上</option>
+                            <option value="4">★4以上</option>
+                            <option value="5">★5のみ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-group full-width" style="margin-top: 20px;">
+                    <label
+                        style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px; display: block;">提案モード</label>
+                    <div class="toggle-group" id="history-filter">
+                        <button class="toggle-btn active" data-mode="normal">おまかせ</button>
+                        <button class="toggle-btn" data-mode="recent">最近行った店</button>
+                        <button class="toggle-btn" data-mode="unused">最近行ってない店</button>
+                    </div>
+                </div>
+
+                <button id="suggest-btn" class="primary-btn"> AIに提案してもらう </button>
+            </section>
+
+            <section id="result-area" class="hidden">
+                <div class="glass-card suggestion-card">
+                    <div id="loader" class="loader hidden">
+                        <div class="spinner"></div>
+                        <p>AIが考え中...</p>
+                    </div>
+                    <div id="suggestion-content">
+                        <!-- ここに提案が表示される -->
+                    </div>
+                </div>
+            </section>
+
+            <section id="nearby-list">
+                <h3>📋 周辺のお店</h3>
+                <div id="shop-container" class="shop-grid">
+                    <div class="empty-state">近くのお店を探しています...</div>
+                </div>
+            </section>
+
+            <section id="settings-area" class="hidden">
+                <div class="glass-card">
+                    <h3>⚙️ 設定</h3>
+                    <div class="settings-list">
+                        <div class="settings-item">
+                            <span>バージョン</span>
+                            <span class="val">1.1.0 (Phase 3)</span>
+                        </div>
+                        <div class="settings-item">
+                            <span>データ削除</span>
+                            <button onclick="clearAllData()" class="danger-btn">初期化する</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="browsing-history-area" class="hidden">
+                <h3>👀 閲覧履歴 (1週間分)</h3>
+                <div id="browsing-history-list" class="shop-grid">
+                    <div class="empty-state">まだ閲覧履歴がありません。</div>
+                </div>
+            </section>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">ホーム</span>
+            </button>
+            <button class="nav-item" data-view="browsing">
+                <span class="nav-icon">👀</span>
+                <span class="nav-label">閲覧履歴</span>
+            </button>
+            <button class="nav-item" data-view="history">
+                <span class="nav-icon">📜</span>
+                <span class="nav-label">訪問履歴</span>
+            </button>
+            <button class="nav-item" data-view="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">設定</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- モーダル: 履歴 -->
+    <div id="history-modal" class="modal hidden">
+        <div class="modal-content glass-card">
+            <span class="close-btn">&times;</span>
+            <h2>訪問履歴</h2>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <!-- モーダル: 評価入力 -->
+    <div id="rating-modal" class="modal hidden">
+        <div class="modal-content glass-card" style="text-align: center;">
+            <h3 id="rating-shop-name">お店の評価</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px;">今回のランチはいかがでしたか？</p>
+            <div class="star-rating">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div>
+            <div class="action-btns" style="margin-top: 30px;">
+                <button id="submit-rating-btn" class="primary-btn">決定</button>
+                <button id="cancel-rating-btn" class="secondary-btn">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js?v=3" type="module"></script>
+</body>
+
+</html>

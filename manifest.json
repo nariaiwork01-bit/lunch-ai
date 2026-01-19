@@ -1,0 +1,21 @@
+{
+  "name": "昼飯提案AI",
+  "short_name": "昼飯AI",
+  "description": "AIが今日のランチを提案してくれるアプリ",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#ff4d4d",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

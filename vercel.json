@@ -1,0 +1,17 @@
+{
+    "version": 2,
+    "rewrites": [
+        {
+            "source": "/api/search.js",
+            "destination": "/api/search.js"
+        },
+        {
+            "source": "/api/suggest.js",
+            "destination": "/api/suggest.js"
+        },
+        {
+            "source": "/(.*)",
+            "destination": "/$1"
+        }
+    ]
+}
